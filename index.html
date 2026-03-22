@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>רגע שלי — צ'ק ליסט יומי להורים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@300;400;500;600;700;800&family=Noto+Serif+Hebrew:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{overflow-y:scroll;overflow-x:hidden;scroll-behavior:smooth}
+body{font-family:'Noto Sans Hebrew',sans-serif;direction:rtl;background:#FFF7F2;color:#3A2820;overflow-x:hidden;min-height:100vh}
+:root{
+  --terra:#C47A5A;--terra-s:#D89878;--terra-p:#F0C8B0;--terra-bg:rgba(196,122,90,.06);
+  --plum:#8A5878;--plum-s:#A878A0;--plum-p:#D8B8D0;
+  --teal:#4A8888;--teal-s:#68A8A0;--teal-p:#B0D8D0;
+  --gold:#B89830;--gold-s:#D0B848;--gold-p:#F0E8A8;--gold-bg:rgba(184,152,48,.06);
+  --sage:#6A9868;--sage-s:#88B880;--sage-p:#C0E0B8;
+  --cream:#FFFCF8;--warm-bg:#FFF7F2;--stone:#7A6860;--text:#3A2820;
+  --serif:'Noto Serif Hebrew',serif;--sans:'Noto Sans Hebrew',sans-serif;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes confetti{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(-120px) rotate(360deg);opacity:0}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+@keyframes giftShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes starSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+.app{max-width:600px;margin:0 auto;padding-bottom:24px}
+
+/* ═══ HERO ═══ */
+.hero{padding:32px 24px 16px;text-align:center;position:relative}
+.hero-emoji{font-size:56px;display:inline-block;animation:heartbeat 2s ease-in-out infinite}
+.hero h1{font-family:var(--serif);font-size:38px;font-weight:700;color:var(--terra);margin:8px 0 4px}
+.hero h1 span{color:var(--plum)}
+.hero p{color:var(--stone);font-size:19px;line-height:1.7}
+
+/* ═══ STREAK ═══ */
+.streak{
+  margin:0 16px 16px;padding:16px 20px;
+  background:var(--cream);border-radius:18px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 16px rgba(196,122,90,.06);border:1px solid rgba(196,122,90,.08);
+}
+.streak-right{display:flex;align-items:center;gap:10px}
+.streak-fire{font-size:38px}
+.streak-num{font-family:var(--serif);font-size:38px;font-weight:700;color:var(--terra)}
+.streak-label{font-size:16px;color:var(--stone)}
+.streak-left{text-align:left;font-size:16px;color:var(--stone)}
+
+/* ═══ DAILY SECTION ═══ */
+.daily{margin:0 16px 16px;background:var(--cream);border-radius:22px;padding:22px 18px;box-shadow:0 2px 16px rgba(196,122,90,.06);border:1px solid rgba(196,122,90,.06)}
+.daily-head{text-align:center;margin-bottom:16px}
+.daily-head h2{font-family:var(--serif);font-size:26px;color:var(--terra);font-weight:700}
+.daily-head p{font-size:17px;color:var(--stone);margin-top:2px}
+.daily-date{font-size:16px;color:var(--plum);font-weight:600;margin-bottom:4px}
+
+/* Checklist items */
+.cl-item{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 16px;margin-bottom:8px;
+  background:var(--warm-bg);border-radius:14px;
+  border:1.5px solid transparent;
+  cursor:pointer;transition:all .25s;
+  -webkit-tap-highlight-color:transparent;
+}
+.cl-item:active{transform:scale(.98)}
+.cl-item.checked{background:rgba(106,152,104,.06);border-color:rgba(106,152,104,.15)}
+.cl-check{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  border:2.5px solid var(--terra-p);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;transition:all .3s;background:transparent;
+}
+.cl-item.checked .cl-check{background:var(--sage);border-color:var(--sage);color:#fff}
+.cl-text{flex:1;font-size:19px;line-height:1.6;color:var(--text)}
+.cl-item.checked .cl-text{color:var(--sage)}
+.cl-cat{font-size:24px;flex-shrink:0}
+
+/* Feedback popup */
+.feedback{
+  text-align:center;padding:14px;margin:10px 0;
+  background:linear-gradient(135deg,rgba(106,152,104,.06),rgba(184,152,48,.04));
+  border-radius:16px;border:1px solid rgba(106,152,104,.1);
+  animation:slideUp .4s ease;
+  font-size:19px;color:var(--sage);line-height:1.8;
+}
+.feedback .fb-emoji{font-size:34px;display:inline-block;animation:pop .5s ease}
+
+/* Add custom */
+.add-row{display:flex;gap:8px;margin-top:12px}
+.add-input{
+  flex:1;padding:14px 18px;border-radius:14px;font-size:18px;
+  font-family:var(--sans);border:1.5px solid var(--terra-p);
+  background:var(--warm-bg);color:var(--text);outline:none;direction:rtl;
+}
+.add-input::placeholder{color:rgba(122,104,96,.4)}
+.add-input:focus{border-color:var(--terra)}
+.add-btn{
+  padding:14px 22px;border-radius:14px;border:none;
+  background:var(--terra);color:#fff;font-size:18px;
+  font-family:var(--sans);font-weight:600;cursor:pointer;outline:none;
+  white-space:nowrap;
+}
+.add-btn:active{transform:scale(.96)}
+
+/* Counter */
+.counter-bar{
+  margin-top:16px;padding:14px;text-align:center;
+  background:var(--terra-bg);border-radius:14px;
+}
+.counter-text{font-family:var(--serif);font-size:22px;color:var(--terra)}
+.counter-bar .c-num{font-size:34px;font-weight:700}
+.progress-track{
+  margin-top:10px;height:12px;border-radius:6px;
+  background:rgba(196,122,90,.1);overflow:hidden;
+}
+.progress-fill{
+  height:100%;border-radius:5px;
+  background:linear-gradient(90deg,var(--terra),var(--gold-s));
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+
+/* ═══ GIFT SECTION ═══ */
+.gift{
+  margin:0 16px 16px;padding:22px 18px;
+  background:linear-gradient(135deg,rgba(184,152,48,.05),rgba(196,122,90,.04));
+  border-radius:22px;border:1px solid rgba(184,152,48,.1);
+  text-align:center;
+}
+.gift-emoji{font-size:48px;display:inline-block;animation:giftShake 2s ease-in-out infinite;margin-bottom:8px}
+.gift h3{font-family:var(--serif);font-size:24px;color:var(--gold);margin-bottom:6px}
+.gift-text{
+  font-size:20px;color:var(--text);line-height:1.9;
+  padding:18px;background:var(--cream);border-radius:14px;
+  margin:10px 0;font-family:var(--serif);
+}
+.gift-btn{
+  padding:12px 26px;border-radius:14px;border:1.5px solid rgba(184,152,48,.2);
+  background:var(--gold-bg);color:var(--gold);font-size:17px;
+  font-family:var(--sans);font-weight:600;cursor:pointer;outline:none;
+}
+.gift-btn:active{transform:scale(.95)}
+
+/* ═══ BINGO ═══ */
+.bingo{
+  margin:0 16px 16px;background:var(--cream);border-radius:22px;
+  padding:22px 18px;box-shadow:0 2px 16px rgba(138,88,120,.06);
+  border:1px solid rgba(138,88,120,.06);
+}
+.bingo h2{font-family:var(--serif);font-size:24px;color:var(--plum);text-align:center;margin-bottom:4px}
+.bingo-sub{font-size:17px;color:var(--stone);text-align:center;margin-bottom:14px}
+.bingo-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+}
+.bingo-cell{
+  aspect-ratio:1;border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:14px;text-align:center;
+  border:1.5px solid rgba(138,88,120,.1);
+  background:rgba(138,88,120,.02);
+  cursor:pointer;transition:all .3s;
+  padding:4px;line-height:1.4;color:var(--stone);
+  -webkit-tap-highlight-color:transparent;
+}
+.bingo-cell .bc-emoji{font-size:28px;margin-bottom:2px}
+.bingo-cell:active{transform:scale(.95)}
+.bingo-cell.stamped{background:rgba(106,152,104,.1);border-color:var(--sage-s);color:var(--sage)}
+.bingo-cell.stamped .bc-emoji{animation:pop .4s ease}
+.bingo-msg{text-align:center;margin-top:12px;font-size:18px;color:var(--plum);font-family:var(--serif);min-height:24px}
+
+/* ═══ WEEKLY SUMMARY ═══ */
+.summary{
+  margin:0 16px 16px;padding:18px;
+  background:var(--cream);border-radius:18px;
+  box-shadow:0 2px 12px rgba(0,0,0,.03);border:1px solid rgba(0,0,0,.04);
+}
+.summary h3{font-family:var(--serif);font-size:22px;color:var(--teal);text-align:center;margin-bottom:14px}
+.week-dots{display:flex;gap:8px;justify-content:center;margin-bottom:12px;direction:rtl}
+.wd{
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:700;font-family:var(--sans);
+  border:2px solid rgba(74,136,136,.15);color:var(--stone);
+  background:transparent;transition:all .3s;
+}
+.wd.filled{background:var(--teal);border-color:var(--teal);color:#fff}
+.wd.today{border-color:var(--terra);border-width:3px}
+.summary-text{text-align:center;font-size:18px;color:var(--stone);line-height:1.7}
+
+/* ═══ NAV ═══ */
+.nav{display:flex;gap:8px;padding:10px 16px;justify-content:center}
+.pill{border-radius:22px;padding:12px 20px;font-size:16px;font-weight:600;font-family:var(--sans);cursor:pointer;outline:none;border:1px solid;background:var(--cream);transition:all .2s}
+.pill:active{transform:scale(.95)}
+.pill-a{border-color:rgba(196,122,90,.2);color:var(--terra)}
+.pill-b{border-color:rgba(74,136,136,.2);color:var(--teal)}
+
+/* ═══ FOOTER ═══ */
+.footer{padding:18px 16px 28px;text-align:center;margin-top:8px}
+.footer p{color:var(--stone);font-size:14px;line-height:1.8;opacity:.5}
+
+/* ═══ TOAST ═══ */
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--sage);color:#fff;padding:12px 24px;border-radius:14px;font-size:17px;z-index:2000;transition:transform .35s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(106,152,104,.2);font-family:var(--sans);direction:rtl}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="app">
+
+<header class="hero">
+  <div class="hero-emoji">💝</div>
+  <h1>רגע <span>שלי</span></h1>
+  <p>מה עשיתי טוב עבור עצמי היום?</p>
+</header>
+
+<div class="nav">
+  <button class="pill pill-a" onclick="shareApp()">📲 שיתוף</button>
+  <button class="pill pill-b" onclick="saveToPhone()">💾 שמירה</button>
+</div>
+
+<!-- Streak -->
+<div class="streak">
+  <div class="streak-right">
+    <div class="streak-fire" id="streakEmoji">🌱</div>
+    <div><div class="streak-num" id="streakNum">0</div><div class="streak-label">ימים ברצף</div></div>
+  </div>
+  <div class="streak-left">
+    <div>🏆 שיא: <strong id="bestStreak">0</strong></div>
+    <div>⭐ סה״כ ימים: <strong id="totalDays">0</strong></div>
+  </div>
+</div>
+
+<!-- Daily Checklist -->
+<div class="daily">
+  <div class="daily-head">
+    <div class="daily-date" id="dateLabel"></div>
+    <h2>✅ מה עשיתי לעצמי היום?</h2>
+    <p>סמנו כל דבר טוב שעשיתם — גם הקטנים!</p>
+  </div>
+  <div id="checklistArea"></div>
+  <div id="feedbackArea"></div>
+  <div class="add-row">
+    <input class="add-input" id="addInput" placeholder="✨ הוסיפו משהו טוב שעשיתם..." maxlength="60">
+    <button class="add-btn" onclick="addCustom()">+ הוסף</button>
+  </div>
+  <div class="counter-bar">
+    <div class="counter-text"><span class="c-num" id="counterNum">0</span> / <span id="counterTotal">0</span> דברים טובים היום!</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- Gift -->
+<div class="gift">
+  <div class="gift-emoji">🎁</div>
+  <h3>מתנה קטנה לעצמי</h3>
+  <div class="gift-text" id="giftText"></div>
+  <button class="gift-btn" onclick="newGift()">🎲 מתנה חדשה</button>
+</div>
+
+<!-- Bingo -->
+<div class="bingo">
+  <h2>🎯 בינגו שבועי</h2>
+  <div class="bingo-sub">השלימו שורה, טור או אלכסון — ופנקו את עצמכם!</div>
+  <div class="bingo-grid" id="bingoGrid"></div>
+  <div class="bingo-msg" id="bingoMsg"></div>
+</div>
+
+<!-- Weekly summary -->
+<div class="summary">
+  <h3>📊 השבוע שלי</h3>
+  <div class="week-dots" id="weekDots"></div>
+  <div class="summary-text" id="summaryText"></div>
+</div>
+
+<footer class="footer">
+  <p>כלי תומך — אינו מהווה תחליף לטיפול מקצועי<br>ער"ן 1201 · נט"ל *6838 · הקואליציה הישראלית לטראומה (ITC)</p>
+</footer>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   ITEMS DATA
+   ═══════════════════════════════════════ */
+var ITEMS=[
+  {id:'water',emoji:'💧',text:'שתיתי מספיק מים',cat:'גוף'},
+  {id:'breath',emoji:'🫁',text:'עצרתי לנשימה עמוקה',cat:'גוף'},
+  {id:'walk',emoji:'🚶',text:'יצאתי להליכה או תנועה',cat:'גוף'},
+  {id:'eat',emoji:'🍽️',text:'אכלתי ארוחה בישיבה',cat:'גוף'},
+  {id:'stretch',emoji:'🧘',text:'מתחתי את הגוף',cat:'גוף'},
+  {id:'sleep',emoji:'😴',text:'הלכתי לישון בזמן סביר',cat:'גוף'},
+  {id:'quiet',emoji:'🤫',text:'לקחתי 5 דקות שקט לעצמי',cat:'נפש'},
+  {id:'noscreen',emoji:'📵',text:'הנחתי את הטלפון לזמן מה',cat:'נפש'},
+  {id:'laugh',emoji:'😂',text:'צחקתי על משהו',cat:'נפש'},
+  {id:'music',emoji:'🎵',text:'שמעתי שיר שאני אוהב/ת',cat:'נפש'},
+  {id:'kind',emoji:'💛',text:'אמרתי לעצמי משהו טוב',cat:'נפש'},
+  {id:'boundary',emoji:'🛑',text:'אמרתי ״לא״ למשהו שלא מתאים לי',cat:'נפש'},
+  {id:'friend',emoji:'📞',text:'דיברתי עם חבר/ה',cat:'קשר'},
+  {id:'hug',emoji:'🤗',text:'חיבקתי מישהו',cat:'קשר'},
+  {id:'ask',emoji:'🙋',text:'ביקשתי עזרה',cat:'קשר'},
+  {id:'thanks',emoji:'🙏',text:'הודיתי על משהו',cat:'קשר'},
+  {id:'read',emoji:'📖',text:'קראתי / למדתי משהו חדש',cat:'העשרה'},
+  {id:'create',emoji:'🎨',text:'יצרתי משהו / בישלתי / כתבתי',cat:'העשרה'},
+  {id:'nature',emoji:'🌿',text:'נהניתי מטבע / אוויר / שמיים',cat:'העשרה'},
+  {id:'smile',emoji:'😊',text:'חייכתי לעצמי במראה',cat:'נפש'}
+];
+
+var FEEDBACKS=[
+  {min:1,msgs:["🌱 התחלה יפה! כל צעד קטן חשוב","💛 שמת/ם לב לעצמכם — זה כבר הרבה","🌟 הדבר הקטן הזה? הוא גדול"]},
+  {min:3,msgs:["🌿 שלושה דברים! אתם שמים לב לעצמכם","💪 זה לא מובן מאליו — כל הכבוד","🌻 אתם במסלול הנכון"]},
+  {min:5,msgs:["🔥 חמישה דברים! איזה יום מושקע בעצמכם","🌈 כשדואגים לעצמנו — כולם מרוויחים","💝 הילדים רואים הורה שדואג לעצמו — זה מתנה גם להם"]},
+  {min:8,msgs:["🏆 שמונה ויותר? אתם אלופים!","✨ היום הזה שייך לכם — באמת","🎉 איזו דוגמה אתם נותנים! וואו"]},
+  {min:12,msgs:["👑 כל הכבוד! יום מלא של דאגה לעצמכם","🌟 אין על זה — הורה שמלא, נותן יותר","💎 היום הזה הוא מתנה שנתתם לעצמכם"]}
+];
+
+var GIFTS=[
+  "☕ הכינו לעצמכם כוס שתייה חמה — ושתו אותה לאט, בלי למהר",
+  "🛁 מגיע לכם 10 דקות של שקט מוחלט. הכריזו על זה.",
+  "📖 פתחו ספר / כתבה שתמיד רציתם — תנו לעצמכם 15 דקות",
+  "🎵 שימו שיר שאתם אוהבים ותרקדו 30 שניות. ברצינות.",
+  "🌅 צאו למרפסת / לחלון — תסתכלו על השמיים דקה שלמה",
+  "🍫 מגיע לכם משהו מתוק. בלי אשמה. תהנו.",
+  "✍️ כתבו 3 דברים שאתם גאים בהם מהשבוע",
+  "📵 10 דקות בלי טלפון. רק אתם ומחשבותיכם.",
+  "🤲 שפשפו כפות ידיים 10 שניות — ושימו על העיניים. חום!",
+  "🌸 הריחו משהו נעים — בושם, פרח, קפה, שמן",
+  "💬 שלחו הודעה למישהו שאתם אוהבים. פשוט ככה.",
+  "🪞 תסתכלו במראה ותגידו: ״אני עושה עבודה טובה.״",
+  "🌊 עצמו עיניים ודמיינו מקום שאתם אוהבים — 60 שניות",
+  "🧦 לבשו משהו נוח. ממש נוח. זה חשוב.",
+  "📸 צלמו תמונה של משהו יפה שאתם רואים עכשיו"
+];
+
+var BINGO_ITEMS=[
+  {e:'💧',t:'שתייה'},
+  {e:'🫁',t:'נשימה'},
+  {e:'🚶',t:'הליכה'},
+  {e:'😂',t:'צחוק'},
+  {e:'🤫',t:'שקט'},
+  {e:'📞',t:'שיחה'},
+  {e:'🙏',t:'תודה'},
+  {e:'🎵',t:'מוזיקה'},
+  {e:'💛',t:'מילה טובה'},
+  {e:'🤗',t:'חיבוק'},
+  {e:'📖',t:'קריאה'},
+  {e:'🌿',t:'טבע'},
+  {e:'⭐',t:'חופשי!'},
+  {e:'🛑',t:'גבול'},
+  {e:'😊',t:'חיוך'},
+  {e:'🍽️',t:'ארוחה'},
+  {e:'📵',t:'הפסקה'},
+  {e:'🎨',t:'יצירה'},
+  {e:'🙋',t:'עזרה'},
+  {e:'🧘',t:'מתיחה'},
+  {e:'😴',t:'שינה'},
+  {e:'🧦',t:'נוחות'},
+  {e:'💬',t:'הודעה'},
+  {e:'🌅',t:'שקיעה'},
+  {e:'🍫',t:'פינוק'}
+];
+
+var DAYS_HE=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+
+/* ═══════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════ */
+var todayKey=new Date().toISOString().slice(0,10);
+var checked=new Set();
+var customItems=[];
+var streak=0,bestStreak=0,totalDays=0;
+var bingoStamped=new Set();
+var weekData={};
+
+/* ═══════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════ */
+(function(){
+  load();
+  renderDate();
+  renderChecklist();
+  renderGift();
+  renderBingo();
+  renderWeek();
+  renderStreak();
+})();
+
+function load(){
+  try{
+    var d=localStorage.getItem('rm_'+todayKey);
+    if(d){var o=JSON.parse(d);checked=new Set(o.checked||[]);customItems=o.custom||[]}
+    streak=parseInt(localStorage.getItem('rm_streak')||'0');
+    bestStreak=parseInt(localStorage.getItem('rm_best')||'0');
+    totalDays=parseInt(localStorage.getItem('rm_total')||'0');
+    var bs=localStorage.getItem('rm_bingo');if(bs)bingoStamped=new Set(JSON.parse(bs));
+    var wd=localStorage.getItem('rm_week');if(wd)weekData=JSON.parse(wd);
+    // Check streak continuity
+    var yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+    var lastDay=localStorage.getItem('rm_lastday')||'';
+    if(lastDay&&lastDay!==todayKey&&lastDay!==yesterday)streak=0;
+  }catch(e){}
+}
+
+function save(){
+  try{
+    localStorage.setItem('rm_'+todayKey,JSON.stringify({checked:[...checked],custom:customItems}));
+    localStorage.setItem('rm_streak',streak);
+    localStorage.setItem('rm_best',bestStreak);
+    localStorage.setItem('rm_total',totalDays);
+    localStorage.setItem('rm_bingo',JSON.stringify([...bingoStamped]));
+    localStorage.setItem('rm_week',JSON.stringify(weekData));
+    localStorage.setItem('rm_lastday',todayKey);
+  }catch(e){}
+}
+
+/* ═══════════════════════════════════════
+   RENDER
+   ═══════════════════════════════════════ */
+function renderDate(){
+  var d=new Date();
+  var day=DAYS_HE[d.getDay()];
+  document.getElementById('dateLabel').textContent='יום '+day+' · '+d.toLocaleDateString('he-IL');
+}
+
+function renderChecklist(){
+  var allItems=ITEMS.concat(customItems.map(function(t,i){return{id:'custom_'+i,emoji:'✨',text:t,cat:'אישי'}}));
+  var html='';
+  allItems.forEach(function(item,i){
+    var isChecked=checked.has(item.id);
+    html+='<div class="cl-item'+(isChecked?' checked':'')+'" style="animation:slideUp .3s ease '+(i*0.03)+'s both" onclick="toggleItem(\''+item.id+'\')">';
+    html+='<div class="cl-check">'+(isChecked?'✓':'')+'</div>';
+    html+='<div class="cl-text">'+item.text+'</div>';
+    html+='<div class="cl-cat">'+item.emoji+'</div>';
+    html+='</div>';
+  });
+  document.getElementById('checklistArea').innerHTML=html;
+  updateCounter(allItems.length);
+}
+
+function toggleItem(id){
+  if(checked.has(id)){checked.delete(id)}
+  else{checked.add(id);showFeedback()}
+  // Update streak on first check of day
+  if(checked.size>0&&!weekData[todayKey]){
+    weekData[todayKey]=true;
+    totalDays++;
+    var yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+    var lastDay=localStorage.getItem('rm_lastday')||'';
+    if(lastDay===yesterday||lastDay==='')streak++;
+    else if(lastDay!==todayKey)streak=1;
+    if(streak>bestStreak)bestStreak=streak;
+    renderStreak();renderWeek();
+  }
+  if(checked.size===0){weekData[todayKey]=false;renderWeek()}
+  save();renderChecklist();
+}
+
+function showFeedback(){
+  var n=checked.size;
+  var fb=FEEDBACKS[0];
+  for(var i=FEEDBACKS.length-1;i>=0;i--){if(n>=FEEDBACKS[i].min){fb=FEEDBACKS[i];break}}
+  var msg=fb.msgs[Math.floor(Math.random()*fb.msgs.length)];
+  document.getElementById('feedbackArea').innerHTML='<div class="feedback"><span class="fb-emoji">'+(n>=8?'🎉':n>=5?'🔥':n>=3?'🌿':'🌱')+'</span><br>'+msg+'</div>';
+  setTimeout(function(){var el=document.getElementById('feedbackArea');if(el)el.innerHTML=''},4000);
+}
+
+function updateCounter(total){
+  var n=checked.size;
+  document.getElementById('counterNum').textContent=n;
+  document.getElementById('counterTotal').textContent=total;
+  document.getElementById('progressFill').style.width=Math.min(100,Math.round(n/total*100))+'%';
+}
+
+function addCustom(){
+  var input=document.getElementById('addInput');
+  var val=input.value.trim();
+  if(!val)return;
+  customItems.push(val);
+  var id='custom_'+(customItems.length-1);
+  checked.add(id);
+  input.value='';
+  save();renderChecklist();
+  showFeedback();
+  toast('✨ נוסף!');
+}
+document.getElementById('addInput').addEventListener('keydown',function(e){if(e.key==='Enter')addCustom()});
+
+/* ═══════════════════════════════════════
+   GIFT
+   ═══════════════════════════════════════ */
+function renderGift(){
+  var idx=Math.floor(Date.now()/86400000)%GIFTS.length;
+  document.getElementById('giftText').textContent=GIFTS[idx];
+}
+function newGift(){
+  var idx=Math.floor(Math.random()*GIFTS.length);
+  document.getElementById('giftText').textContent=GIFTS[idx];
+}
+
+/* ═══════════════════════════════════════
+   STREAK
+   ═══════════════════════════════════════ */
+function renderStreak(){
+  document.getElementById('streakNum').textContent=streak;
+  document.getElementById('bestStreak').textContent=bestStreak;
+  document.getElementById('totalDays').textContent=totalDays;
+  var emojis=['🌱','🌱','🌿','🌿','🌻','🌻','🌳','🌳','💐','💐','👑'];
+  document.getElementById('streakEmoji').textContent=emojis[Math.min(streak,10)];
+}
+
+/* ═══════════════════════════════════════
+   BINGO
+   ═══════════════════════════════════════ */
+function renderBingo(){
+  // Deterministic shuffle per week
+  var weekNum=Math.floor(Date.now()/(7*86400000));
+  var items=BINGO_ITEMS.slice();
+  for(var i=items.length-1;i>0;i--){var j=(weekNum*31+i*7)%i;var tmp=items[i];items[i]=items[j];items[j]=tmp}
+  var grid=items.slice(0,25);
+  grid[12]={e:'⭐',t:'חופשי!'};
+  var html='';
+  grid.forEach(function(item,i){
+    var stamped=bingoStamped.has(i)||i===12;
+    html+='<div class="bingo-cell'+(stamped?' stamped':'')+'" onclick="stampBingo('+i+')">';
+    html+='<span class="bc-emoji">'+item.e+'</span>';
+    html+='<span>'+item.t+'</span></div>';
+  });
+  document.getElementById('bingoGrid').innerHTML=html;
+  if(!bingoStamped.has(12)){bingoStamped.add(12);save()}
+  checkBingo();
+}
+
+function stampBingo(i){
+  if(bingoStamped.has(i)){bingoStamped.delete(i)}
+  else{bingoStamped.add(i);toast('🎯 נחתם!')}
+  save();renderBingo();
+}
+
+function checkBingo(){
+  var lines=[[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],
+    [0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],
+    [0,6,12,18,24],[4,8,12,16,20]];
+  var wins=0;
+  lines.forEach(function(line){
+    if(line.every(function(i){return bingoStamped.has(i)}))wins++;
+  });
+  var msg='';
+  if(wins>=3)msg='🏆 שלושה קווים ויותר! מגיע לכם פרס גדול!';
+  else if(wins>=2)msg='🎉 שני קווים! איזה שבוע!';
+  else if(wins>=1)msg='⭐ בינגו! השלמתם קו — פנקו את עצמכם!';
+  else{
+    var maxInLine=0;
+    lines.forEach(function(line){var c=line.filter(function(i){return bingoStamped.has(i)}).length;if(c>maxInLine)maxInLine=c});
+    if(maxInLine>=3)msg='🔥 קרובים לבינגו! עוד '+(5-maxInLine)+' לקו!';
+  }
+  document.getElementById('bingoMsg').textContent=msg;
+}
+
+/* ═══════════════════════════════════════
+   WEEKLY SUMMARY
+   ═══════════════════════════════════════ */
+function renderWeek(){
+  var html='';var count=0;
+  // Find Sunday of current week
+  var now=new Date();
+  var dayOfWeek=now.getDay(); // 0=Sunday
+  var sunday=new Date(now);
+  sunday.setDate(now.getDate()-dayOfWeek);
+  // Render Sunday(0) through Saturday(6) — RTL flex shows first on right
+  for(var i=0;i<7;i++){
+    var d=new Date(sunday);
+    d.setDate(sunday.getDate()+i);
+    var key=d.toISOString().slice(0,10);
+    var dayName=DAYS_HE[i].charAt(0)+"'";
+    var filled=weekData[key];
+    var isToday=key===todayKey;
+    html+='<div class="wd'+(filled?' filled':'')+(isToday?' today':'')+'">'+dayName+'</div>';
+    if(filled)count++;
+  }
+  document.getElementById('weekDots').innerHTML=html;
+  var msgs=['השבוע עוד לא התחיל — יאללה!','יום אחד מתוך שבעה — התחלה!','יומיים — ממשיכים!','שלושה ימים — מגמה יפה!','ארבעה — יותר מחצי!','חמישה — כמעט מושלם!','שישה — וואו!','שבוע מלא! 👑'];
+  document.getElementById('summaryText').textContent=count+'/7 ימים השבוע · '+(msgs[count]||msgs[7]);
+}
+
+/* ═══════════════════════════════════════
+   UTILS
+   ═══════════════════════════════════════ */
+function shareApp(){
+  var t='💝 רגע שלי — צ\'ק ליסט יומי להורים\n\nמה עשיתי טוב לעצמי היום?\n20 פעולות של דאגה עצמית, בינגו שבועי, ומתנה יומית\n\nITC — הקואליציה הישראלית לטראומה';
+  if(navigator.share)navigator.share({title:'רגע שלי',text:t}).catch(function(){});
+  else toast('📋 הועתק!');
+}
+function saveToPhone(){
+  var t='💝 רגע שלי — מה עשיתי טוב לעצמי היום?\n\n';
+  t+='✅ צ\'ק ליסט יומי:\n';
+  ITEMS.forEach(function(item){t+=item.emoji+' '+item.text+'\n'});
+  t+='\n🎁 מתנות קטנות לעצמי:\n';
+  GIFTS.forEach(function(g,i){t+=(i+1)+'. '+g+'\n'});
+  t+='\n———\nער"ן 1201 | נט"ל *6838 | ITC';
+  if(navigator.share)navigator.share({title:'רגע שלי',text:t}).catch(function(){dlF(t)});
+  else dlF(t);
+}
+function dlF(t){var b=new Blob(['\uFEFF'+t],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='רגע_שלי.txt';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);toast('📲 נשמר!')}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2400)}
+document.addEventListener('touchstart',function(){},{passive:true});
+(function(){function r(){try{window.parent.postMessage({type:'iframeResize',height:document.body.scrollHeight},'*')}catch(e){}}r();setInterval(r,2000)})();
+</script>
+</body>
+</html>
